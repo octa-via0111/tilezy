@@ -41,50 +41,48 @@
     let time = 300;
 
     if (difficulty === 'easy') {
-      // MUDAH: Bertahap dari pemula santai hingga cukup menantang
+      // MUDAH: Bertahap dari pemula santai hingga menantang
       if (lvl === 1) {
         r = 4; c = 6; types = 6; time = 300; // 24 ubin (Level perkenalan mudah)
       } else if (lvl === 2) {
-        r = 6; c = 6; types = 8; time = 280; // 36 ubin
+        r = 6; c = 6; types = 8; time = 260; // 36 ubin
       } else if (lvl === 3) {
-        r = 7; c = 6; types = 9; time = 260; // 42 ubin
+        r = 8; c = 6; types = 10; time = 230; // 48 ubin
       } else if (lvl === 4) {
-        r = 8; c = 6; types = 10; time = 240; // 48 ubin
+        r = 8; c = 7; types = 12; time = 210; // 56 ubin
       } else {
-        r = 8; c = 6; // 48 ubin
-        types = Math.min(12, 10 + Math.floor((lvl - 4) / 2));
-        time = Math.max(150, 240 - (lvl - 4) * 10);
+        r = 8; c = 8; // 64 ubin
+        types = Math.min(14, 12 + Math.floor((lvl - 5) / 2));
+        time = Math.max(120, 190 - (lvl - 5) * 10);
       }
     } else if (difficulty === 'medium') {
       // SEDANG: Menengah, semakin luas dan jenis ubin semakin bervariasi
       if (lvl === 1) {
-        r = 8; c = 6; types = 10; time = 300; // 48 ubin
+        r = 6; c = 6; types = 8; time = 280; // 36 ubin
       } else if (lvl === 2) {
-        r = 8; c = 7; types = 11; time = 280; // 56 ubin
+        r = 8; c = 6; types = 10; time = 250; // 48 ubin
       } else if (lvl === 3) {
-        r = 8; c = 8; types = 12; time = 260; // 64 ubin
+        r = 8; c = 7; types = 12; time = 230; // 56 ubin
       } else if (lvl === 4) {
-        r = 9; c = 8; types = 13; time = 240; // 72 ubin
-      } else if (lvl === 5) {
-        r = 10; c = 8; types = 14; time = 220; // 80 ubin
+        r = 8; c = 8; types = 14; time = 210; // 64 ubin
       } else {
         r = 10; c = 8; // 80 ubin
         types = Math.min(16, 14 + Math.floor((lvl - 5) / 2));
-        time = Math.max(120, 220 - (lvl - 5) * 10);
+        time = Math.max(100, 190 - (lvl - 5) * 10);
       }
     } else {
-      // SULIT: Menantang, papan besar dengan 14-16 variasi ikon
+      // SULIT: Menantang, papan besar dengan 12-16 variasi ikon
       if (lvl === 1) {
-        r = 8; c = 8; types = 14; time = 330; // 64 ubin
+        r = 8; c = 6; types = 12; time = 260; // 48 ubin
       } else if (lvl === 2) {
-        r = 10; c = 8; types = 15; time = 300; // 80 ubin
+        r = 8; c = 8; types = 14; time = 240; // 64 ubin
       } else if (lvl === 3) {
-        r = 12; c = 8; types = 16; time = 280; // 96 ubin (semua variasi ikon tema)
+        r = 10; c = 8; types = 15; time = 220; // 80 ubin
       } else if (lvl === 4) {
-        r = 12; c = 8; types = 16; time = 250; // 96 ubin
+        r = 12; c = 8; types = 16; time = 200; // 96 ubin (semua variasi ikon tema)
       } else {
         r = 12; c = 8; types = 16;
-        time = Math.max(120, 250 - (lvl - 4) * 15);
+        time = Math.max(90, 200 - (lvl - 4) * 15);
       }
     }
 
@@ -381,7 +379,9 @@
     const diffLabel = document.getElementById('diff-label');
     if (diffLabel) {
       const diffName = currentDifficulty === 'easy' ? 'Mudah' : (currentDifficulty === 'medium' ? 'Sedang' : 'Sulit');
-      diffLabel.innerHTML = `Tingkat Kesulitan: <strong>${diffName} (Level ${currentLevel})</strong>`;
+      const cfg = getLevelConfig(currentDifficulty, currentLevel);
+      const totalTiles = cfg.rows * cfg.cols;
+      diffLabel.innerHTML = `Tingkat Kesulitan: <strong>${diffName} (Level ${currentLevel} · ${totalTiles} Ubin)</strong>`;
     }
   }
 
@@ -1259,8 +1259,10 @@
   }
 
   function getPixelCoordForGridCell(r, c) {
-    const rMax = engine ? engine.rows : (DIFFICULTY_CONFIG[currentDifficulty]?.rows || 8);
-    const cMax = engine ? engine.cols : (DIFFICULTY_CONFIG[currentDifficulty]?.cols || 8);
+    const isPortrait = boardArea ? (boardArea.clientHeight >= boardArea.clientWidth) : (window.innerHeight > window.innerWidth);
+    const fallbackCfg = getLevelConfig(currentDifficulty, currentLevel, isPortrait);
+    const rMax = engine ? engine.rows : fallbackCfg.rows;
+    const cMax = engine ? engine.cols : fallbackCfg.cols;
     const canvasRect = lineCanvas.getBoundingClientRect();
 
     // Jika sel berada di dalam papan ubin (1 <= r <= rMax && 1 <= c <= cMax)
@@ -1413,7 +1415,9 @@
 
     const btnWinNext = document.getElementById('btn-win-next');
     if (btnWinNext) {
-      btnWinNext.textContent = `Lanjut Level ${currentLevel + 1} ▶`;
+      const isPortrait = boardArea ? (boardArea.clientHeight >= boardArea.clientWidth) : (window.innerHeight > window.innerWidth);
+      const nextCfg = getLevelConfig(currentDifficulty, currentLevel + 1, isPortrait);
+      btnWinNext.textContent = `Lanjut Level ${currentLevel + 1} (${nextCfg.rows * nextCfg.cols} Ubin) ▶`;
     }
 
     modalWin.classList.add('active');
@@ -1897,10 +1901,10 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=4.1')
+        navigator.serviceWorker.register('sw.js?v=4.2')
           .then(reg => {
             reg.update();
-            console.log('Tilezy PWA Ready v4.1 (100% Offline)!');
+            console.log('Tilezy PWA Ready v4.2 (100% Offline)!');
           })
           .catch(err => console.log('SW error:', err));
       });

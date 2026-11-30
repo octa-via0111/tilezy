@@ -125,9 +125,15 @@ class OnetEngine {
     const type2 = this.board[r2][c2];
     if (type1 === 0 || type2 === 0 || type1 !== type2) return null;
 
-    // 1. Check 0-turn (direct line)
-    if (this.canDirectConnect(r1, c1, r2, c2)) {
-      return [{ r: r1, c: c1 }, { r: r2, c: c2 }];
+    // Aturan Khusus Onet: Jika kedua ubin sebaris (r1 === r2) atau sekolom (c1 === c2),
+    // HANYA boleh dihubungkan jika jalur lurus di antaranya benar-benar kosong tanpa rintangan.
+    // Jika di tengah-tengahnya ada ubin lain, TIDAK BISA dihilangkan (dilarang memutar melewati kotak lain)!
+    if (r1 === r2) {
+      return this.canDirectConnect(r1, c1, r2, c2) ? [{ r: r1, c: c1 }, { r: r2, c: c2 }] : null;
+    }
+
+    if (c1 === c2) {
+      return this.canDirectConnect(r1, c1, r2, c2) ? [{ r: r1, c: c1 }, { r: r2, c: c2 }] : null;
     }
 
     // 2. Check 1-turn (L-shape / 2 segments)

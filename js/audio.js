@@ -156,6 +156,7 @@ class SoundController {
    * Soft error buzz for invalid pair selection
    */
   playWrong() {
+    this.vibrate([40, 30, 40]);
     if (!this.soundEnabled) return;
     this._init();
     if (!this.ctx) return;

@@ -3,7 +3,7 @@
  * 100% Offline Gameplay & Persistent Cache Strategy (v3.5)
  */
 
-const CACHE_NAME = 'tilezy-pastel-v4.1';
+const CACHE_NAME = 'tilezy-pastel-v4.2';
 const CORE_ASSETS = [
   './',
   './index.html',
