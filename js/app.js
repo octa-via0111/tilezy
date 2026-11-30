@@ -1901,10 +1901,10 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=4.2')
+        navigator.serviceWorker.register('sw.js?v=4.3')
           .then(reg => {
             reg.update();
-            console.log('Tilezy PWA Ready v4.2 (100% Offline)!');
+            console.log('Tilezy PWA Ready v4.3 (100% Offline)!');
           })
           .catch(err => console.log('SW error:', err));
       });
