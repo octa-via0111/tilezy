@@ -327,22 +327,26 @@ class OnetEngine {
   }
 
   /**
-   * Removes matching pair and applies gravity shift if configured
+   * Removes matching pair and applies gravity shift if configured.
+   * Returns list of tile movements [{ fromR, fromC, toR, toC }] for UI animation.
    */
   removePair(r1, c1, r2, c2) {
     this.board[r1][c1] = 0;
     this.board[r2][c2] = 0;
 
     if (this.gravity && this.gravity !== 'none') {
-      this.applyGravity();
+      return this.applyGravity();
     }
+    return [];
   }
 
   /**
-   * Applies gravity shift to tiles
+   * Applies gravity shift to tiles and returns array of movements
    * Supports: 'down', 'up', 'left', 'right', 'split_v', 'split_h'
    */
   applyGravity() {
+    const movements = [];
+
     switch (this.gravity) {
       case 'down':
         for (let c = 1; c <= this.cols; c++) {
@@ -352,6 +356,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[writeRow][c] = val;
+              if (r !== writeRow) {
+                movements.push({ fromR: r, fromC: c, toR: writeRow, toC: c });
+              }
               writeRow--;
             }
           }
@@ -366,6 +373,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[writeRow][c] = val;
+              if (r !== writeRow) {
+                movements.push({ fromR: r, fromC: c, toR: writeRow, toC: c });
+              }
               writeRow++;
             }
           }
@@ -380,6 +390,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[r][writeCol] = val;
+              if (c !== writeCol) {
+                movements.push({ fromR: r, fromC: c, toR: r, toC: writeCol });
+              }
               writeCol++;
             }
           }
@@ -394,6 +407,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[r][writeCol] = val;
+              if (c !== writeCol) {
+                movements.push({ fromR: r, fromC: c, toR: r, toC: writeCol });
+              }
               writeCol--;
             }
           }
@@ -410,6 +426,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[writeRow][c] = val;
+              if (r !== writeRow) {
+                movements.push({ fromR: r, fromC: c, toR: writeRow, toC: c });
+              }
               writeRow++;
             }
           }
@@ -422,6 +441,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[writeRow][c] = val;
+              if (r !== writeRow) {
+                movements.push({ fromR: r, fromC: c, toR: writeRow, toC: c });
+              }
               writeRow--;
             }
           }
@@ -439,6 +461,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[r][writeCol] = val;
+              if (c !== writeCol) {
+                movements.push({ fromR: r, fromC: c, toR: r, toC: writeCol });
+              }
               writeCol++;
             }
           }
@@ -451,6 +476,9 @@ class OnetEngine {
               const val = this.board[r][c];
               this.board[r][c] = 0;
               this.board[r][writeCol] = val;
+              if (c !== writeCol) {
+                movements.push({ fromR: r, fromC: c, toR: r, toC: writeCol });
+              }
               writeCol--;
             }
           }
@@ -458,6 +486,8 @@ class OnetEngine {
         break;
       }
     }
+
+    return movements;
   }
 
   getRemainingCount() {

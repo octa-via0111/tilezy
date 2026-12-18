@@ -603,10 +603,10 @@ body.dark-mode .header-pill {
 /* Level & Progress Pill */
 .header-pill.level-pill {
   flex-direction: column;
-  padding: 6px 14px;
+  padding: 6px 12px;
   flex: 1;
   min-width: 120px;
-  max-width: 160px;
+  max-width: 185px;
   align-items: center;
   justify-content: center;
 }
@@ -615,6 +615,7 @@ body.dark-mode .header-pill {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   width: 100%;
 }
 
@@ -622,10 +623,27 @@ body.dark-mode .header-pill {
   font-family: var(--font-game);
   font-weight: 800;
   font-size: 0.82rem;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
   color: #FFFFFF;
   text-transform: uppercase;
   line-height: 1.1;
+  white-space: nowrap;
+}
+
+.gravity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 214, 107, 0.22);
+  border: 1px solid rgba(255, 214, 107, 0.65);
+  color: #FFD66B;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .level-progress-track {
@@ -828,7 +846,11 @@ body.dark-mode .tile.selected {
     min-width: 105px;
   }
   .level-title-text {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+  }
+  .gravity-badge {
+    font-size: 0.62rem;
+    padding: 1px 5px;
   }
   .level-progress-track {
     height: 7px;

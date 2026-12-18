@@ -31,58 +31,78 @@
     } catch (e) { }
   }
 
+  // Metadata Pola Gravitasi Ubin
+  const GRAVITY_INFO = {
+    none: { icon: '', short: '', label: 'Diam', banner: '' },
+    down: { icon: '⬇️', short: '⬇️ Turun', label: 'Ubin Turun', banner: '⬇️ Gravitasi: Ubin Jatuh ke Bawah!' },
+    up: { icon: '⬆️', short: '⬆️ Naik', label: 'Ubin Naik', banner: '⬆️ Gravitasi: Ubin Mengapung ke Atas!' },
+    left: { icon: '⬅️', short: '⬅️ Kiri', label: 'Geser Kiri', banner: '⬅️ Gravitasi: Ubin Geser ke Kiri!' },
+    right: { icon: '➡️', short: '➡️ Kanan', label: 'Geser Kanan', banner: '➡️ Gravitasi: Ubin Geser ke Kanan!' },
+    split_v: { icon: '↕️', short: '↕️ Belah V', label: 'Belah Atas-Bawah', banner: '↕️ Gravitasi: Atas Naik, Bawah Turun!' },
+    split_h: { icon: '↔️', short: '↔️ Belah H', label: 'Belah Kiri-Kanan', banner: '↔️ Gravitasi: Kiri-Kanan Memisah!' }
+  };
+
   // Progressive Level Scaling: Setiap naik level, game bertambah sulit!
-  // (Papan bertambah luas, jenis ikon bertambah banyak, dan timer semakin menantang)
+  // (Papan bertambah luas, jenis ikon bertambah banyak, timer lebih ketat, dan pola gravitasi aktif!)
   function getLevelConfig(difficulty, level, isPortrait = true) {
     const lvl = Math.max(1, parseInt(level, 10) || 1);
     let r = 6;
     let c = 6;
     let types = 8;
     let time = 300;
+    let gravity = 'none';
 
     if (difficulty === 'easy') {
-      // MUDAH: Bertahap dari pemula santai hingga menantang
+      // MUDAH: Bertahap dari papan diam hingga pengenalan gravitasi
       if (lvl === 1) {
-        r = 4; c = 6; types = 6; time = 300; // 24 ubin (Level perkenalan mudah)
+        r = 4; c = 6; types = 6; time = 300; gravity = 'none'; // 24 ubin (Level perkenalan mudah)
       } else if (lvl === 2) {
-        r = 6; c = 6; types = 8; time = 260; // 36 ubin
+        r = 6; c = 6; types = 8; time = 260; gravity = 'none'; // 36 ubin
       } else if (lvl === 3) {
-        r = 8; c = 6; types = 10; time = 230; // 48 ubin
+        r = 8; c = 6; types = 10; time = 230; gravity = 'down'; // 48 ubin + Turun
       } else if (lvl === 4) {
-        r = 8; c = 7; types = 12; time = 210; // 56 ubin
+        r = 8; c = 7; types = 12; time = 210; gravity = 'up'; // 56 ubin + Naik
+      } else if (lvl === 5) {
+        r = 8; c = 8; types = 12; time = 190; gravity = 'left'; // 64 ubin + Kiri
       } else {
         r = 8; c = 8; // 64 ubin
         types = Math.min(14, 12 + Math.floor((lvl - 5) / 2));
         time = Math.max(120, 190 - (lvl - 5) * 10);
+        const easyRot = ['right', 'split_v', 'split_h', 'down', 'up', 'left'];
+        gravity = easyRot[(lvl - 6) % easyRot.length];
       }
     } else if (difficulty === 'medium') {
-      // SEDANG: Menengah, semakin luas dan jenis ubin semakin bervariasi
+      // SEDANG: Menengah, lebih cepat mengenalkan variasi gravitasi
       if (lvl === 1) {
-        r = 6; c = 6; types = 8; time = 280; // 36 ubin
+        r = 6; c = 6; types = 8; time = 280; gravity = 'none'; // 36 ubin
       } else if (lvl === 2) {
-        r = 8; c = 6; types = 10; time = 250; // 48 ubin
+        r = 8; c = 6; types = 10; time = 250; gravity = 'down'; // 48 ubin + Turun
       } else if (lvl === 3) {
-        r = 8; c = 7; types = 12; time = 230; // 56 ubin
+        r = 8; c = 7; types = 12; time = 230; gravity = 'left'; // 56 ubin + Kiri
       } else if (lvl === 4) {
-        r = 8; c = 8; types = 14; time = 210; // 64 ubin
+        r = 8; c = 8; types = 14; time = 210; gravity = 'split_v'; // 64 ubin + Belah V
       } else {
         r = 10; c = 8; // 80 ubin
         types = Math.min(16, 14 + Math.floor((lvl - 5) / 2));
         time = Math.max(100, 190 - (lvl - 5) * 10);
+        const medRot = ['split_h', 'up', 'right', 'down', 'left', 'split_v'];
+        gravity = medRot[(lvl - 5) % medRot.length];
       }
     } else {
-      // SULIT: Menantang, papan besar dengan 12-16 variasi ikon
+      // SULIT: Menantang sejak Level 1 langsung menggunakan pola gravitasi!
       if (lvl === 1) {
-        r = 8; c = 6; types = 12; time = 260; // 48 ubin
+        r = 8; c = 6; types = 12; time = 260; gravity = 'down'; // 48 ubin + Turun
       } else if (lvl === 2) {
-        r = 8; c = 8; types = 14; time = 240; // 64 ubin
+        r = 8; c = 8; types = 14; time = 240; gravity = 'up'; // 64 ubin + Naik
       } else if (lvl === 3) {
-        r = 10; c = 8; types = 15; time = 220; // 80 ubin
+        r = 10; c = 8; types = 15; time = 220; gravity = 'split_v'; // 80 ubin + Belah V
       } else if (lvl === 4) {
-        r = 12; c = 8; types = 16; time = 200; // 96 ubin (semua variasi ikon tema)
+        r = 12; c = 8; types = 16; time = 200; gravity = 'split_h'; // 96 ubin + Belah H
       } else {
         r = 12; c = 8; types = 16;
         time = Math.max(90, 200 - (lvl - 4) * 15);
+        const hardRot = ['right', 'left', 'split_v', 'split_h', 'down', 'up'];
+        gravity = hardRot[(lvl - 5) % hardRot.length];
       }
     }
 
@@ -93,7 +113,7 @@
       c = temp;
     }
 
-    return { rows: r, cols: c, types: types, time: time };
+    return { rows: r, cols: c, types: types, time: time, gravity: gravity };
   }
 
   // State
@@ -129,6 +149,7 @@
   let maxComboInRound = 1;
   let lastMatchTime = 0;
   let tileSize = 44;
+  let currentGridGap = 3;
   let previousView = 'home';
 
   // State Persistence: Simpan & Lanjutkan Langkah Terakhir
@@ -149,6 +170,7 @@
       rows: engine.rows,
       cols: engine.cols,
       numTypes: engine.numTypes,
+      gravity: engine.gravity || 'none',
       board: engine.board,
       remainingTime: remainingTime,
       maxTime: maxTime,
@@ -209,6 +231,7 @@
   // DOM Elements - Game
   const btnBackHome = document.getElementById('btn-back-home');
   const levelDisplay = document.getElementById('level-display');
+  const gravityBadge = document.getElementById('gravity-badge');
   const levelProgressFill = document.getElementById('level-progress-fill');
   const timeDisplay = document.getElementById('time-display');
   const remainingDisplay = document.getElementById('remaining-display');
@@ -381,7 +404,9 @@
       const diffName = currentDifficulty === 'easy' ? 'Mudah' : (currentDifficulty === 'medium' ? 'Sedang' : 'Sulit');
       const cfg = getLevelConfig(currentDifficulty, currentLevel);
       const totalTiles = cfg.rows * cfg.cols;
-      diffLabel.innerHTML = `Tingkat Kesulitan: <strong>${diffName} (Level ${currentLevel} · ${totalTiles} Ubin)</strong>`;
+      const gInfo = GRAVITY_INFO[cfg.gravity] || GRAVITY_INFO.none;
+      const gravPart = cfg.gravity !== 'none' ? ` · ${gInfo.short}` : '';
+      diffLabel.innerHTML = `Tingkat Kesulitan: <strong>${diffName} (Level ${currentLevel} · ${totalTiles} Ubin${gravPart})</strong>`;
     }
   }
 
@@ -912,6 +937,17 @@
     if (levelDisplay) {
       levelDisplay.textContent = `LEVEL ${currentLevel}`;
     }
+    if (gravityBadge && engine) {
+      const gMode = engine.gravity || 'none';
+      const gInfo = GRAVITY_INFO[gMode] || GRAVITY_INFO.none;
+      if (gMode !== 'none' && gInfo.short) {
+        gravityBadge.textContent = gInfo.short;
+        gravityBadge.title = gInfo.label;
+        gravityBadge.style.display = 'inline-flex';
+      } else {
+        gravityBadge.style.display = 'none';
+      }
+    }
     if (scoreDisplay) {
       scoreDisplay.textContent = currentLevelScore.toLocaleString();
     }
@@ -926,21 +962,26 @@
   function startRound(forceNew = false) {
     const isPortrait = boardArea ? (boardArea.clientHeight >= boardArea.clientWidth) : (window.innerHeight > window.innerWidth);
     const saved = !forceNew ? getSavedGameState() : null;
+    let activeGravity = 'none';
+    let isFreshRound = true;
 
     if (saved && saved.board && Array.isArray(saved.board)) {
       // Pulihkan langkah terakhir yang tersimpan persis di mana pemain berhenti!
       currentLevel = saved.level || currentLevel;
       const cfg = getLevelConfig(currentDifficulty, currentLevel, isPortrait);
-      engine = new OnetEngine(saved.rows, saved.cols, saved.numTypes || cfg.types, 'none');
+      activeGravity = saved.gravity || cfg.gravity || 'none';
+      engine = new OnetEngine(saved.rows, saved.cols, saved.numTypes || cfg.types, activeGravity);
       engine.board = saved.board;
       currentLevelScore = saved.levelScore || 0;
       maxTime = saved.maxTime || cfg.time || 300;
       remainingTime = (typeof saved.remainingTime === 'number' && saved.remainingTime > 0) ? saved.remainingTime : maxTime;
+      isFreshRound = false;
     } else {
       currentLevel = getLevelForDifficulty(currentDifficulty);
       const cfg = getLevelConfig(currentDifficulty, currentLevel, isPortrait);
+      activeGravity = cfg.gravity || 'none';
 
-      engine = new OnetEngine(cfg.rows, cfg.cols, cfg.types, 'none');
+      engine = new OnetEngine(cfg.rows, cfg.cols, cfg.types, activeGravity);
       currentLevelScore = 0;
       maxTime = cfg.time || 300;
       remainingTime = maxTime;
@@ -957,6 +998,13 @@
     calculateAndRenderGrid();
     saveGameState();
     startTimer();
+
+    if (isFreshRound && activeGravity !== 'none') {
+      const gInfo = GRAVITY_INFO[activeGravity];
+      if (gInfo && gInfo.banner) {
+        setTimeout(() => showComboBanner(gInfo.banner), 180);
+      }
+    }
   }
 
   // Responsive Grid Calculation (Menjamin seluruh ubin muat tanpa terpotong)
@@ -971,6 +1019,7 @@
     const availHeight = Math.max(180, boardArea.clientHeight - 32);
 
     const gap = cCount >= 10 ? 2 : 3;
+    currentGridGap = gap;
 
     // Hitung ukuran ubin yang pas tanpa overflow
     const sizeW = Math.floor((availWidth - (cCount - 1) * gap) / cCount);
@@ -994,8 +1043,8 @@
     canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // Render DOM Tiles from Engine
-  function renderBoardDOM() {
+  // Render DOM Tiles from Engine (dengan animasi geser halus saat gravitasi aktif)
+  function renderBoardDOM(movements = []) {
     if (!engine) return;
     tileGrid.innerHTML = '';
     const theme = THEMES[activeTheme] || THEMES.animals || THEMES.fruits;
@@ -1022,6 +1071,40 @@
         tileGrid.appendChild(tile);
       }
     }
+
+    if (movements && movements.length > 0) {
+      const moveMap = new Map();
+      movements.forEach(m => moveMap.set(`${m.toR},${m.toC}`, m));
+      const step = tileSize + currentGridGap;
+      const movedTargets = [];
+
+      tileGrid.querySelectorAll('.tile:not(.empty)').forEach(el => {
+        const m = moveMap.get(`${el.dataset.r},${el.dataset.c}`);
+        if (m) {
+          const dx = (m.fromC - m.toC) * step;
+          const dy = (m.fromR - m.toR) * step;
+          el.style.transition = 'none';
+          el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          movedTargets.push(el);
+        }
+      });
+
+      if (movedTargets.length > 0) {
+        void tileGrid.offsetWidth;
+        movedTargets.forEach(el => {
+          el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = 'translate3d(0, 0, 0)';
+        });
+        setTimeout(() => {
+          movedTargets.forEach(el => {
+            if (el.isConnected) {
+              el.style.transition = '';
+              el.style.transform = '';
+            }
+          });
+        }, 240);
+      }
+    }
   }
 
   function getTileEl(r, c) {
@@ -1037,6 +1120,10 @@
     clearHints();
 
     const clickedEl = getTileEl(r, c);
+    if (clickedEl) {
+      clickedEl.style.transition = '';
+      clickedEl.style.transform = '';
+    }
 
     if (!selectedTile) {
       selectedTile = { r, c };
@@ -1128,11 +1215,11 @@
     }, 120);
 
     setTimeout(() => {
-      engine.removePair(p1.r, p1.c, p2.r, p2.c);
+      const movements = engine.removePair(p1.r, p1.c, p2.r, p2.c);
       clearCanvas();
       selectedTile = null;
 
-      renderBoardDOM();
+      renderBoardDOM(movements);
       isProcessingMatch = false;
       updateHeaderUI();
 
@@ -1417,7 +1504,9 @@
     if (btnWinNext) {
       const isPortrait = boardArea ? (boardArea.clientHeight >= boardArea.clientWidth) : (window.innerHeight > window.innerWidth);
       const nextCfg = getLevelConfig(currentDifficulty, currentLevel + 1, isPortrait);
-      btnWinNext.textContent = `Lanjut Level ${currentLevel + 1} (${nextCfg.rows * nextCfg.cols} Ubin) ▶`;
+      const gInfo = GRAVITY_INFO[nextCfg.gravity] || GRAVITY_INFO.none;
+      const gIcon = nextCfg.gravity !== 'none' ? ` · ${gInfo.icon}` : '';
+      btnWinNext.textContent = `Lanjut Level ${currentLevel + 1} (${nextCfg.rows * nextCfg.cols} Ubin${gIcon}) ▶`;
     }
 
     modalWin.classList.add('active');
@@ -1901,10 +1990,10 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=4.3')
+        navigator.serviceWorker.register('sw.js?v=4.4')
           .then(reg => {
             reg.update();
-            console.log('Tilezy PWA Ready v4.3 (100% Offline)!');
+            console.log('Tilezy PWA Ready v4.4 (100% Offline)!');
           })
           .catch(err => console.log('SW error:', err));
       });
